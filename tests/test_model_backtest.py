@@ -7,7 +7,7 @@ from test_core import CFG, market, panel
 from couples.backtest import fill_slots, run_backtest
 from couples.features import build_features, earnings_age
 from couples.gaps import find_gaps
-from couples.model import lightgbm, logistic, split, walk_forward
+from couples.model import lightgbm, logistic, overlap_weights, split, walk_forward
 from couples.pairs import candidates, select
 from couples.panel import refresh_rows
 
@@ -130,3 +130,15 @@ def test_adjustment_never_reverses_the_ranking(make):
     ev.loc[flip, "label"] = 1 - ev.label[flip]
     p = walk_forward(ev, X, dates, [2008], make, {"n_estimators": 50}, CFG)
     assert np.all(np.diff(p.sort_values("score").prob) >= -1e-12)
+
+
+def test_longest_exit_moves_only_the_training_cutoff():
+    dates = pd.bdate_range("2002-01-01", "2006-12-29")
+    start = int(np.searchsorted(dates.values, np.datetime64("2006-01-01")))
+    e = np.array([start - 200, start - 70, start - 70])
+    ev = pd.DataFrame({"b": ["A", "B", "C"], "t": e - 1, "e": e, "x": e + [60, 5, 60]})
+    adjust = split(ev, dates, 2006, CFG)[1]
+    assert adjust.tolist() == [True, True, False]  # B is kept only because it closed early
+    late = ev.assign(longest_exit=ev.e + 60)
+    assert split(late, dates, 2006, CFG)[1].tolist() == [True, False, False]
+    assert (overlap_weights(late) == overlap_weights(ev)).all()

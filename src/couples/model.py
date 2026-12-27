@@ -40,7 +40,7 @@ def split(ev: pd.DataFrame, dates: pd.DatetimeIndex, year: int, cfg: Config):
     """(fit, adjust, test) masks. Fit and adjust trades must finish 20 trading days before the next block starts.
     Adjust = the last two years, reaching further back only until it holds enough gaps: some years have a handful."""
     start = lambda y: int(np.searchsorted(dates.values, np.datetime64(f"{y}-01-01")))
-    done = ev.x + cfg.embargo_days
+    done = (ev.longest_exit if "longest_exit" in ev else ev.x) + cfg.embargo_days
     known = done < start(year)
     first = year - 2
     while first > 2004 and (known & (ev.t >= start(first))).sum() < cfg.min_adjust_gaps:
