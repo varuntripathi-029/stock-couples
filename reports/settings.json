@@ -1,0 +1,95 @@
+{
+ "settings_used": {
+  "settings": {
+   "n_estimators": 200,
+   "learning_rate": 0.04999312873586028,
+   "num_leaves": 21,
+   "min_child_samples": 122,
+   "colsample_bytree": 0.9642732555057233,
+   "reg_lambda": 1.4405870335079636
+  },
+  "cut": 0.2,
+  "slots": 5,
+  "fdr": 0.2,
+  "config": "33ba0b148928",
+  "inputs": [
+   "z",
+   "z_chg1",
+   "z_chg5",
+   "z_chg20",
+   "days_widening",
+   "a_ret1",
+   "b_ret1",
+   "group_ret1",
+   "a_vs_group1",
+   "b_vs_group1",
+   "a_ret5",
+   "b_ret5",
+   "group_ret5",
+   "a_vs_group5",
+   "b_vs_group5",
+   "a_ret20",
+   "b_ret20",
+   "group_ret20",
+   "a_vs_group20",
+   "b_vs_group20",
+   "b_share",
+   "a_volume",
+   "b_volume",
+   "a_volume5",
+   "b_volume5",
+   "a_vol20",
+   "b_vol20",
+   "b_size",
+   "size_gap",
+   "corr",
+   "log_p",
+   "half_life",
+   "beta",
+   "sigma",
+   "past_gaps",
+   "past_closed",
+   "lead1",
+   "lead_1to5",
+   "a_earnings_age",
+   "b_earnings_age",
+   "index_ret20",
+   "index_vol20",
+   "index_drop",
+   "same_b_today",
+   "gaps_today"
+  ]
+ },
+ "official_runs": [
+  {
+   "event": "started",
+   "which": "walk",
+   "run": 1,
+   "time": "2026-12-27T10:24:19.293105+00:00",
+   "frozen": "8081f507252b"
+  },
+  {
+   "event": "finished",
+   "which": "walk",
+   "run": 1,
+   "time": "2026-12-27T10:25:54.325324+00:00",
+   "frozen": "8081f507252b",
+   "passed": false
+  },
+  {
+   "event": "started",
+   "which": "walk",
+   "run": 2,
+   "time": "2026-12-27T10:45:49.372492+00:00",
+   "frozen": "00ee7f9bf807"
+  },
+  {
+   "event": "finished",
+   "which": "walk",
+   "run": 2,
+   "time": "2026-12-27T10:47:14.904797+00:00",
+   "frozen": "00ee7f9bf807",
+   "passed": false
+  }
+ ]
+}
