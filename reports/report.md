@@ -103,16 +103,15 @@ Exploratory only. 27 sector couples gave 28 gaps in 2002-2021 and trailed the in
 
 Full statistics: [backtest_walk.html](backtest_walk.html) (download and open it in a browser)
 
-## What to try next, in order
+## What was tried next
 
-Test ideas on 2002-2009 first and save the last official run for something that clearly works there.
+Both ideas were tested on 2002-2009 only, with the pass rule written first. Neither passed, so the third official run was never used.
 
-1. **Fix the uneven supply of gaps.** 2011 had 1,776 and 2012 had 2, because most refreshes find either hundreds of couples or almost none. Taking a fixed number of the best couples each time would give the model steadier examples.
-2. **Change the target.** With 93% of gaps still open after 20 days, that window looks too short. Try 60 days, or predict whether the gap closes.
-3. **Bet on the gap itself.** Buying B and shorting A removes market and sector swings. That's how professional pairs trading works, but it needs short selling.
-4. **Buy the $79 archive** before trusting any good result, so failed companies are included.
-5. **Read news and earnings text** (version 2), to separate hype from real bad news.
+1. **A steadier supply of couples:** [experiment 1](../docs/experiments/01-steady-supply.md). Keeping the 300 best couples each half-year fixed the uneven supply. The model showed slight skill, but the couples closed their gaps no more often than other fast-closing pairs.
+2. **Holding for up to 60 days:** [experiment 2](../docs/experiments/02-longer-hold.md). Gaps closed more often (37% against 17%), but mostly by chance, and the model showed no skill.
 
-A more complex model isn't on this list. The current inputs showed no signal for this target, so a bigger model would mostly memorise noise.
+The project stops here. No usable free price history for failed companies was found, so a good result on this data couldn't be trusted, and 2002-2009 has now been used many times.
+
+Untested ideas: buying B while shorting A, and reading news and earnings text.
 
 *Research only, not financial advice.*
