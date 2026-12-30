@@ -8,8 +8,9 @@ from .panel import Panel
 MAX_DAY_MOVE = 0.5  # bigger one-day moves are price errors or takeovers; can't tell which on the day
 
 
-def find_gaps(panel: Panel, couples: pd.DataFrame, exchange: pd.Series, cfg: Config) -> pd.DataFrame:
-    """couples must have `row` (refresh row) and `end` (first row of the next refresh)."""
+def find_gaps(panel: Panel, couples: pd.DataFrame, exchange: pd.Series, cfg: Config, target: float = 0.0) -> pd.DataFrame:
+    """couples must have `row` (refresh row) and `end` (first row of the next refresh).
+    A trade ends once the gap is at most `target` times its signal-day size: 0 = fully closed, 0.5 = halved."""
     dates, last = panel.dates, len(panel.dates) - 1
     col = {t: i for i, t in enumerate(panel.close.columns)}
     C, O, V = panel.close.to_numpy(), panel.open.to_numpy(), panel.volume.to_numpy()
@@ -64,7 +65,7 @@ def find_gaps(panel: Panel, couples: pd.DataFrame, exchange: pd.Series, cfg: Con
                 continue
             x, reason = e + cfg.max_hold, "time"
             for u in range(e, e + cfg.max_hold):
-                if z[u - lo] * np.sign(zt) <= 0:
+                if z[u - lo] * np.sign(zt) <= target * abs(zt):
                     x, reason = u + 1, "closed"
                     break
                 if missing[u, ia]:

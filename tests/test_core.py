@@ -147,3 +147,10 @@ def test_halt_and_disappearance_look_the_same_on_the_day():
         p.close.iloc[12:back, p.close.columns.get_loc("Y")] = np.nan
         exits.append(find_gaps(p, k, EX, CFG).iloc[0].x)
     assert exits[0] == exits[1] == 15
+
+
+def test_half_target_ends_the_trade_when_the_gap_has_halved():
+    p, k = one_couple([1, 2.5, 2, 1.2, 0.5, -0.1])  # opens at row 6 with 2.5; at or below 1.25 on row 8; zero crossed on row 10
+    full, half = (find_gaps(p, k, EX, CFG, target=v).iloc[0] for v in (0.0, 0.5))
+    assert (full.e, full.x, full.reason) == (7, 11, "closed")
+    assert (half.e, half.x, half.reason) == (7, 9, "closed")

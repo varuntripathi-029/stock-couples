@@ -4,6 +4,7 @@ import warnings
 
 import numpy as np
 import pandas as pd
+from scipy.stats import norm
 from sklearn.metrics import roc_auc_score
 
 from .config import DATA, Config
@@ -54,6 +55,35 @@ def auc_range(ev: pd.DataFrame, p: pd.DataFrame, block: str = "M", boots: int = 
         if 0 < y[i].mean() < 1:
             out.append(roc_auc_score(y[i], s[i]))
     return {"auc_within_year": float(roc_auc_score(y, s)), "range_95": np.quantile(out, [.025, .975]).tolist()}
+
+
+def lead_range(ev: pd.DataFrame, p: pd.DataFrame, q: pd.DataFrame, block: str = "Q", boots: int = 2000) -> dict:
+    """AUC of p minus AUC of q on the same gaps, with a 95% range from the same resampled blocks for both."""
+    y = ev.label[p.index].to_numpy()
+    a, b = (d.score.groupby(d.year).rank(pct=True).reindex(p.index).to_numpy() for d in (p, q))
+    where = list(pd.Series(range(len(p))).groupby(ev.signal[p.index].dt.to_period(block).to_numpy()).apply(np.array))
+    rng, out = np.random.default_rng(0), []
+    for _ in range(boots):
+        i = np.concatenate([where[j] for j in rng.integers(0, len(where), len(where))])
+        if 0 < y[i].mean() < 1:
+            out.append(roc_auc_score(y[i], a[i]) - roc_auc_score(y[i], b[i]))
+    return {"lead": float(roc_auc_score(y, a) - roc_auc_score(y, b)), "range_95": np.quantile(out, [.025, .975]).tolist()}
+
+
+def gap_inputs(panel: Panel, ev: pd.DataFrame, groups: dict, cfg: Config, target: float) -> pd.DataFrame:
+    """Industry volatility, the gap's own volatility, and the chance that a random walk that jumpy reaches the target in time.
+    All known at the close of the signal day."""
+    logc = np.log(panel.close.ffill())
+    L, ret, col = logc.to_numpy(), logc.diff(), {t: i for i, t in enumerate(panel.close.columns)}
+    industry = {row: {k: ret[list(m.index)].iloc[row - 30:].mean(axis=1).rolling(20).std() for k, m in g.groupby(g)} for row, g in groups.items()}
+    rows = []
+    for e in ev.itertuples(index=False):
+        y, x = (e.a, e.b) if e.z > 0 else (e.b, e.a)
+        w = slice(e.t - 60, e.t + 1)
+        z = (L[w, col[y]] - e.alpha - e.beta * L[w, col[x]]) / e.sigma
+        vol = np.diff(z).std()
+        rows.append((industry[e.row][e.group].loc[panel.dates[e.t]], vol, 2 * norm.sf((1 - target) * abs(e.z) / (vol * np.sqrt(cfg.max_hold)))))
+    return pd.DataFrame(rows, index=ev.index, columns=["group_vol20", "gap_vol60", "random_chance"]).astype(float)
 
 
 def run(name: str, rule, cfg: Config, data, folder: str, block: str = "M", last_signal: int | None = None, full_hold: bool = False) -> dict:

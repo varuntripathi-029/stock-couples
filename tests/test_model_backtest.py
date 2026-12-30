@@ -142,3 +142,19 @@ def test_longest_exit_moves_only_the_training_cutoff():
     late = ev.assign(longest_exit=ev.e + 60)
     assert split(late, dates, 2006, CFG)[1].tolist() == [True, False, False]
     assert (overlap_weights(late) == overlap_weights(ev)).all()
+
+
+def test_gap_inputs_use_only_the_past():
+    from couples.experiments import gap_inputs
+    p = market(n=800, planted=8, noise=20)
+    row = refresh_rows(p.dates, CFG.formation_days)[0]
+    industry = pd.Series("10", index=p.close.columns).drop("SPY")
+    k, _, _ = select(candidates(p, row, industry, pd.Series(dtype=str), CFG, jobs=1), CFG)
+    ev = find_gaps(p, k.assign(end=len(p.dates)), pd.Series(dtype=str), CFG, target=0.5)
+    ev.attrs = {}
+    groups = {row: industry}
+    full = gap_inputs(p, ev, groups, CFG, 0.5)
+    assert full.random_chance.between(0, 1).all() and full.notna().all().all()
+    for i in ev.index[:: max(len(ev) // 5, 1)]:
+        cut = gap_inputs(p.until(int(ev.t[i])), ev.loc[[i]], groups, CFG, 0.5)
+        pd.testing.assert_frame_equal(cut, full.loc[[i]])
