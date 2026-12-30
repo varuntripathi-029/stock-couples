@@ -1,12 +1,15 @@
 # Stock Couples: how well did it do?
 
-**Run on 27 December 2026. Official test years: 2010-2021. Free data only.**
+**This report covers version 1, run on 27 December 2026. Official test years: 2010-2021. Free data only.**
+
+**Update, 30 December 2026:** later experiments led to a different rule, which was run once on 2010-2022 and failed too. See the
+[final test](../docs/experiments/06-final-test.md). 2023-2026 was never opened.
 
 ## The short answer
 
 **Version 1 does not work. Don't put real money on it.**
 
-The model can't tell good gaps from bad ones. It finished slightly ahead of the index, but well behind simply buying every gap. It passed only 1 of the 4 marks we fixed in advance, so the final test on 2022-2026 was **not opened**. It's still there for a better version.
+The model can't tell good gaps from bad ones. It finished slightly ahead of the index, but well behind simply buying every gap. It passed only 1 of the 4 marks we fixed in advance, so version 1 was **not** tested on 2022-2026.
 
 | 2010-2021, after costs | LightGBM | Logistic regression | Buy every gap | Hold the index |
 |---|---|---|---|---|
@@ -105,13 +108,16 @@ Full statistics: [backtest_walk.html](backtest_walk.html) (download and open it 
 
 ## What was tried next
 
-Both ideas were tested on 2002-2009 only, with the pass rule written first. Neither passed, so the third official run was never used.
+Five ideas were tested on 2002-2009 only, with the pass rule written first. The fifth passed, so its rule got the third and last official run.
 
 1. **A steadier supply of couples:** [experiment 1](../docs/experiments/01-steady-supply.md). Keeping the 300 best couples each half-year fixed the uneven supply. The model showed slight skill, but the couples closed their gaps no more often than other fast-closing pairs.
 2. **Holding for up to 60 days:** [experiment 2](../docs/experiments/02-longer-hold.md). Gaps closed more often (37% against 17%), but mostly by chance, and the model showed no skill.
+3. **Predicting the gap instead of the stock:** [experiment 3](../docs/experiments/03-predict-the-gap.md). AUC rose to 0.634, but a one-number volatility formula scored 0.672, and the account earned less than with the old target.
+4. **Trading both sides:** [experiment 4](../docs/experiments/04-two-sided.md). Buying B and shorting A made +0.30% per trade after costs, too little to rule out luck. A simpler version made +1.00%, but almost nothing in calm years, and it was already known to look good on these data.
+5. **Skipping gaps with news:** [experiment 5](../docs/experiments/05-company-filings.md). In the simpler version, gaps with no recent SEC filing from either company made +1.31% per trade, against +0.54% with one.
 
-The project stops here. No usable free price history for failed companies was found, so a good result on this data couldn't be trusted, and 2002-2009 has now been used many times.
+**Final test:** [that rule on 2010-2022](../docs/experiments/06-final-test.md), run once. It lost 0.11% per trade after costs and passed 1 of 6 marks.
 
-Untested ideas: buying B while shorting A, and reading news and earnings text.
+No usable free price history for failed companies was found, so even a good result on this data couldn't have been fully trusted. The project stops here.
 
 *Research only, not financial advice.*
