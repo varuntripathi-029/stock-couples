@@ -90,6 +90,21 @@
    "time": "2026-12-27T10:47:14.904797+00:00",
    "frozen": "00ee7f9bf807",
    "passed": false
+  },
+  {
+   "event": "started",
+   "which": "two_sided",
+   "run": 3,
+   "time": "2026-12-30T08:58:15.272356+00:00",
+   "code": "cb0ed2b40b26"
+  },
+  {
+   "event": "finished",
+   "which": "two_sided",
+   "run": 3,
+   "time": "2026-12-30T08:59:21.031187+00:00",
+   "code": "cb0ed2b40b26",
+   "passed": false
   }
  ]
 }

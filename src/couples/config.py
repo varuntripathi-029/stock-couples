@@ -12,7 +12,8 @@ REPORTS = ROOT / "reports"
 PERIODS = {
     "dev": ("2000-01-01", "2009-12-31"),
     "walk": ("2010-01-01", "2021-12-31"),
-    "final": ("2022-01-01", "2026-12-31"),
+    "y2022": ("2022-01-01", "2022-12-31"),  # opened once by the owner for the final test
+    "final": ("2023-01-01", "2026-12-31"),
 }
 INDEX = "SPY"
 SECTORS = ["XLB", "XLE", "XLF", "XLI", "XLK", "XLP", "XLU", "XLV", "XLY"]

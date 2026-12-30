@@ -1,5 +1,5 @@
 """Official locked runs. Usage: 03_official.py walk | final
-walk:  2010-2021, at most 3 runs ever. final: 2022-2026, once, only after a walk run has passed every mark."""
+walk:  2010-2021, at most 3 runs ever. final: 2023-2026, once, only after a walk run has passed every mark."""
 import hashlib
 import json
 import sys
@@ -20,10 +20,10 @@ from couples.store import load_prices
 warnings.filterwarnings("ignore")
 which, cfg, log = sys.argv[1], Config(), {}
 start, end, years, need = {"walk": ("2010-01-01", "2021-12-31", range(2010, 2022), 8),
-                           "final": ("2022-01-01", "2026-12-31", range(2022, 2027), 3)}[which]
+                           "final": ("2023-01-01", "2026-12-31", range(2023, 2027), 3)}[which]
 runs = DATA / "official_runs.jsonl"
 past = [json.loads(x) for x in open(runs)] if runs.exists() else []
-done = [r for r in past if r["which"] == which and r["event"] == "started"]
+done = [r for r in past if r["event"] == "started" and (r["which"] == which or (which == "walk" and r["which"] == "two_sided"))]
 frozen = json.load(open(DATA / "frozen.json"))
 fz = hashlib.sha256(json.dumps(frozen, sort_keys=True).encode()).hexdigest()[:12]
 if len(done) >= {"walk": 3, "final": 1}[which]:
@@ -31,7 +31,7 @@ if len(done) >= {"walk": 3, "final": 1}[which]:
 if which == "final":
     ok = [r for r in past if r["event"] == "finished" and r["which"] == "walk" and r["passed"] and r["frozen"] == fz]
     if not ok:
-        sys.exit("Locked: 2010-2021 has not passed every mark with these exact settings, so 2022-2026 stays closed.")
+        sys.exit("Locked: 2010-2021 has not passed every mark with these exact settings, so 2023-2026 stays closed.")
     x = json.load(open(DATA / "stage" / "walk" / f"run_{ok[-1]['run']}" / "extras.json"))["stress"]
     if not x["average_extra_if_1x_expected"] > 0:
         sys.exit("Locked: the result does not survive the missing-company stress test.")

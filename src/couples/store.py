@@ -1,4 +1,4 @@
-"""Daily prices in three date-locked Parquet files, queried with DuckDB."""
+"""Daily prices in date-locked Parquet files, queried with DuckDB."""
 import json
 from datetime import datetime, timezone
 
@@ -7,7 +7,7 @@ import pandas as pd
 
 from .config import DATA, PERIODS
 
-ORDER = ["dev", "walk", "final"]
+ORDER = ["dev", "walk", "y2022", "final"]
 
 
 class LockedError(RuntimeError):
